@@ -40,6 +40,16 @@ button, input { font:inherit; }
 .ok { background:#E8F5E9; color:var(--vd); } .bad { background:#FDECEC; color:#C62828; } .warn { background:#FFF4D6; color:#8A5A00; } .gr { background:#F1F3F5; color:var(--mu); }
 .fila { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
 .doc { font-size:12px; border-radius:6px; padding:3px 8px; text-decoration:none; font-weight:bold; border:1px solid var(--ln); }
+.doc { display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-family:inherit; }
+.doc .ic { font-size:20px; line-height:1; }
+.doc.n .ic { filter:grayscale(1); opacity:.45; }
+#visor { position:fixed; inset:0; background:#0F1B33; z-index:99; display:none; flex-direction:column; }
+#visor.on { display:flex; }
+#visor .bar { display:flex; align-items:center; gap:10px; padding:10px 12px; background:#fff; border-bottom:1px solid #D7DEE8; }
+#visor .bar b { flex:1; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#visor .bar button, #visor .bar a { font:bold 14px inherit; border:0; border-radius:8px; padding:9px 14px; text-decoration:none; cursor:pointer; }
+#visor .atras { background:#E3E8EC; color:#222; } #visor .desc { background:#0039A6; color:#fff; }
+#visor iframe { flex:1; border:0; width:100%; background:#fff; }
 .doc.s { background:#E3ECFA; color:var(--az); border-color:#B9CDF2; } .doc.n { background:#F8F9FA; color:#A0A7B0; text-decoration:line-through; }
 .falta { font-size:12px; color:#C62828; }
 .vacio, .cargando { color:var(--mu); padding:30px; text-align:center; }
@@ -120,7 +130,7 @@ function ddHtml(c) {
     o.map(v => '<label><input type="checkbox" data-v="' + esc(v) + '"' + (s.todos || s.set.has(v) ? ' checked' : '') + '>' + esc(v) + '</label>').join('') + '</div></div>';
 }
 
-const DOCS = [['FICHA', 'Ficha de ingreso'], ['EPP', 'EPP'], ['RIOHS', 'Registro RIOHS'], ['MATRIZ', 'Registro Matriz'], ['IRL', 'Inducción IRL'], ['LEGAJO', 'Legajo completo'], ['EVALUACION', 'Evaluación IRL'], ['CARNET', 'Carnet'], ['LICENCIA', 'Licencia']];
+const DOCS = [['FICHA', 'Ficha de ingreso', '📋'], ['EPP', 'EPP', '🦺'], ['RIOHS', 'Registro RIOHS', '📘'], ['MATRIZ', 'Registro Matriz', '⚠️'], ['IRL', 'Inducción IRL', '🎓'], ['LEGAJO', 'Legajo firmado completo', '📁'], ['EVALUACION', 'Evaluación IRL', '📝'], ['CARNET', 'Carnet', '🪪'], ['LICENCIA', 'Licencia', '🚗']];
 
 function fila(w) {
   const d = w.DOCUMENTOS || {}, est = w['ESTADO INDUCCION'], dias = Number(w['DIAS SIN FIRMA']);
@@ -129,7 +139,7 @@ function fila(w) {
   if (w['FECHA INDUCCION']) b += '<span class="bdg gr">Inducción ' + esc(w['FECHA INDUCCION']) + '</span>';
   if (dias || dias === 0 && w['DIAS SIN FIRMA'] !== '') b += '<span class="bdg ' + (dias > 14 ? 'bad' : dias > 7 ? 'warn' : 'gr') + '">' + dias + ' días sin firma</span>';
   const t = w['ESTADO TRABAJADOR']; if (t && t !== 'ACTIVO') b += '<span class="bdg gr">' + esc(t) + '</span>';
-  const docs = DOCS.map(x => d[x[0]] ? '<a class="doc s" target="_blank" rel="noopener" href="' + esc(d[x[0]]) + '">' + x[1] + '</a>' : '<span class="doc n">' + x[1] + '</span>').join('');
+  const docs = DOCS.map(x => d[x[0]] ? '<button type="button" class="doc s" data-u="' + esc(d[x[0]]) + '" data-t="' + esc(x[1] + ' · ' + w['NOMBRE COMPLETO']) + '"><span class="ic">' + x[2] + '</span>' + x[1] + '</button>' : '<span class="doc n"><span class="ic">' + x[2] + '</span>' + x[1] + '</span>').join('');
   const dip = (d.DIPLOMAS || []).length ? '<span class="bdg gr">' + d.DIPLOMAS.length + ' capacitaciones portal</span>' : '';
   const f = faltas(w), fl = f[0] === 'Sin pendientes' ? '' : '<div class="falta">Falta: ' + f.map(esc).join(' · ') + '</div>';
   return '<div class="per"><div class="nb">' + esc(w['NOMBRE COMPLETO']) + '<span class="sb">' + esc(w['CARGO'] || '') + '</span><a class="lnk" style="font-size:12px;padding:0" target="_blank" rel="noopener" href="' + esc(w['CARPETA']) + '">Abrir carpeta</a></div>' +
@@ -202,4 +212,19 @@ async function cargar(guardar) {
 
 try { AUTH = JSON.parse(localStorage.getItem('docs_auth') || 'null'); } catch (e) { AUTH = null; }
 AUTH ? cargar() : login();
-</script></body></html>
+</script><div id="visor"><div class="bar"><button class="atras" type="button" id="vAtras">← Volver</button><b id="vT"></b><a class="desc" id="vD" target="_blank" rel="noopener">⬇ Descargar</a></div><iframe id="vF" title="Documento"></iframe></div>
+<script>
+(function(){
+  const V=document.getElementById('visor'),F=document.getElementById('vF');
+  const idDe=u=>{const m=String(u).match(/\/d\/([^\/?]+)/)||String(u).match(/[?&]id=([^&]+)/);return m?m[1]:'';};
+  function abrir(u,t){const id=idDe(u);if(!id){window.open(u,'_blank');return;}
+    F.src='https://drive.google.com/file/d/'+id+'/preview';document.getElementById('vT').textContent=t;
+    document.getElementById('vD').href='https://drive.google.com/uc?export=download&id='+id;
+    V.classList.add('on');history.pushState({visor:1},'');}
+  function cerrar(){V.classList.remove('on');F.src='about:blank';}
+  document.addEventListener('click',e=>{const b=e.target.closest('button.doc.s');if(b){e.preventDefault();abrir(b.dataset.u,b.dataset.t);}});
+  document.getElementById('vAtras').onclick=()=>{if(history.state&&history.state.visor)history.back();else cerrar();};
+  window.addEventListener('popstate',()=>{if(V.classList.contains('on'))cerrar();});
+})();
+</script>
+</body></html>
