@@ -35,7 +35,7 @@
   }
   /* despues de verificar la cuenta: si ya esta vinculada a un RUT, entra; si no, pide RUT y clave una sola vez */
   function despuesDeVerificar(user) {
-    return sb.from('vinculos').select('rut,clave').eq('sistema', CFG.sistema).maybeSingle().then(function (r) {
+    return sb.from('vinculos').select('rut,clave').eq('sistema', CFG.grupo || CFG.sistema).maybeSingle().then(function (r) {
       var v = r && r.data;
       if (v && v.rut) {
         registrar(metodoDe(user), user, v.rut);
@@ -49,7 +49,7 @@
       }
       pendiente = true;
       registrar(metodoDe(user), user, null);
-      msg('Cuenta verificada: ' + user.email + '. Ahora escriba su RUT y su clave una sola vez para vincular esta cuenta. Desde la próxima vez entra sin escribir nada.', true);
+      msg(CFG.sinVinculo || ('Cuenta verificada: ' + user.email + '. Ahora escriba su RUT y su clave una sola vez para vincular esta cuenta. Desde la próxima vez entra sin escribir nada.'), true);
     });
   }
   /* el sistema llama a esto cuando el ingreso con RUT y clave resulto bien */
@@ -57,7 +57,7 @@
     if (!pendiente || !sb) return;
     sb.auth.getUser().then(function (r) {
       var u = r && r.data && r.data.user; if (!u) return;
-      sb.from('vinculos').upsert({ user_id: u.id, sistema: CFG.sistema, email: u.email, rut: rut, clave: clave }, { onConflict: 'user_id,sistema' }).then(function (x) {
+      sb.from('vinculos').upsert({ user_id: u.id, sistema: CFG.grupo || CFG.sistema, email: u.email, rut: rut, clave: clave }, { onConflict: 'user_id,sistema' }).then(function (x) {
         if (!x.error) { pendiente = false; registrar(metodoDe(u), u, rut); msg('Listo: su cuenta ' + u.email + ' quedó vinculada. La próxima vez entra con un toque.', true); }
       });
     });

@@ -146,7 +146,7 @@ function vReportes() {
 </script><script src="integra-auth.js?v=1"></script>
 <script>
 (function(){
-  IntegraAuth.init({sistema:'panel-constructor',empresa:'Constructor Center',microsoft:false,
+  IntegraAuth.init({sistema:'panel-constructor',grupo:'constructor-center',empresa:'Constructor Center',microsoft:false,
     alIngresar:function(rut,clave){AUTH={rut:fmtRut(rut),k:clave,nuevo:true};cargar();return true;}});
   var ol=login;
   login=function(){ol.apply(this,arguments);IntegraAuth.montar(document.querySelector('.login'));};

@@ -231,7 +231,7 @@ AUTH ? cargar() : login();
 <script src="integra-auth.js?v=1"></script>
 <script>
 (function(){
-  IntegraAuth.init({sistema:'documentos-constructor',empresa:'Constructor Center',microsoft:false,
+  IntegraAuth.init({sistema:'documentos-constructor',grupo:'constructor-center',empresa:'Constructor Center',microsoft:false,
     alIngresar:function(rut,clave){AUTH={rut:fmtRut(rut),clave:clave};cargar(true);return true;}});
   var ol=login;
   login=function(){ol.apply(this,arguments);IntegraAuth.montar(document.querySelector('.login'));};

@@ -6915,7 +6915,7 @@ window.MARCA = window.MARCA || { nombre: 'Constructor', c1: (getComputedStyle(do
 <script src="integra-auth.js?v=1"></script>
 <script>
 (function(){
-  IntegraAuth.init({sistema:'capacitaciones-constructor',empresa:'Constructor Center',microsoft:false,
+  IntegraAuth.init({sistema:'capacitaciones-constructor',grupo:'constructor-center',empresa:'Constructor Center',microsoft:false,
     alIngresar:async function(rut,clave){await identificar(rut,false,clave);return !!(RUTA&&RUTA.persona);}});
   var oid=identificar;
   identificar=async function(rut,sil,clave){var r=await oid.apply(this,arguments);
