@@ -207,6 +207,7 @@ async function cargar(guardar) {
   catch (e) { if (D) return; return login('No pude conectar. Revise su internet e intente de nuevo.'); }
   if (!r.ok) { try { localStorage.removeItem('docs_auth'); } catch (e) {} D = null; AUTH = null; return login(r.error || 'No se pudo entrar.'); }
   if (guardar) try { localStorage.setItem('docs_auth', JSON.stringify(AUTH)); } catch (e) {}
+  if (window.IntegraAuth && AUTH) IntegraAuth.vincular(AUTH.rut, AUTH.clave);
   D = r; marco(); pintar();
 }
 
@@ -225,6 +226,16 @@ AUTH ? cargar() : login();
   document.addEventListener('click',e=>{const b=e.target.closest('button.doc.s');if(b){e.preventDefault();abrir(b.dataset.u,b.dataset.t);}});
   document.getElementById('vAtras').onclick=()=>{if(history.state&&history.state.visor)history.back();else cerrar();};
   window.addEventListener('popstate',()=>{if(V.classList.contains('on'))cerrar();});
+})();
+</script>
+<script src="integra-auth.js?v=1"></script>
+<script>
+(function(){
+  IntegraAuth.init({sistema:'documentos-constructor',empresa:'Constructor Center',microsoft:false,
+    alIngresar:function(rut,clave){AUTH={rut:fmtRut(rut),clave:clave};cargar(true);return true;}});
+  var ol=login;
+  login=function(){ol.apply(this,arguments);IntegraAuth.montar(document.querySelector('.login'));};
+  if(document.querySelector('.login'))IntegraAuth.montar(document.querySelector('.login'));
 })();
 </script>
 </body></html>
